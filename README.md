@@ -57,7 +57,7 @@ Inspect matched and missing skills, logged screening answers, and the captured p
 
 ### Profile, Country-Aware Visa Rules & Base CV Studio
 
-Manage verified candidate details, country-specific sponsorship rules, target regions, dealbreakers, on-demand JD scoring, and live `pdflatex` CV compilation directly from the browser.
+Upload your CV PDF to auto-fill profile fields in one click, then review country-specific sponsorship rules, target regions, dealbreakers, on-demand JD scoring, and live `pdflatex` CV compilation directly from the browser.
 
 ![Profile and CV Studio](docs/screenshots/profile-cv.png)
 
@@ -114,8 +114,11 @@ OPENROUTER_MODEL=nvidia/nemotron-3-ultra-550b-a55b:free
 OPENROUTER_FAST_MODEL=nvidia/nemotron-3.5-lightning:free
 ```
 
-### 3. Add Your Profile and Base CV
+### 3. Upload Your CV and Auto-Fill Profile
 
+**Fastest way (Web UI):** Launch `./ui.sh`, open `http://127.0.0.1:8765`, go to **Profile & CV**, and drag-and-drop your CV PDF onto **Upload CV PDF & Auto-Fill**. It saves `config/base_cv.pdf`, extracts your contact details, links, languages, experience, projects, and skills automatically, and populates the form — just review your visa/salary rules and click **Save profile.yaml**.
+
+**Or manually via files:**
 1. Place your 1-page resume PDF at `config/base_cv.pdf`.
 2. Edit `config/profile.yaml` with your contact details, verified experience, skills, languages, and work authorization settings.
    - Some Italian and European portals (such as InRecruiting, PwC, and Deloitte) require date of birth or gender fields. Uncomment `date_of_birth` and `gender` under `identity:` in `config/profile.yaml` if you want those portals auto-filled.

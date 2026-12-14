@@ -349,8 +349,20 @@
             <p class="muted">Verified facts powering scoring, Easy Apply screening &amp; 1-page LaTeX CV tailoring</p>
           </div>
           <div class="row-gap">
+            <input type="file" id="cv-upload-input" accept=".pdf,application/pdf" class="hidden" />
+            <button class="pill-action" id="btn-upload-cv">Upload CV PDF &amp; Auto-Fill</button>
             <button class="pill-action" id="btn-reload-profile">Reload</button>
             <button class="pill-action primary" id="btn-save-profile">Save profile.yaml</button>
+          </div>
+        </div>
+
+        <div class="surface-card cv-dropzone" id="cv-dropzone">
+          <div class="cv-dropzone-inner">
+            <div>
+              <strong>Quick Start: Drop your CV PDF here (or click "Upload CV PDF &amp; Auto-Fill")</strong>
+              <p class="muted" id="cv-upload-status">Saves to <code>config/base_cv.pdf</code> and extracts contact details, links, languages, experience, projects, and skills automatically.</p>
+            </div>
+            <button class="pill-action sm" id="btn-dropzone-browse" type="button">Choose PDF</button>
           </div>
         </div>
 

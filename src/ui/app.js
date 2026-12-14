@@ -1435,7 +1435,11 @@
       <label class="field"><span>Email</span><input id="pf-email" class="input" value="${esc(id.email || "")}" /></label>
       <label class="field"><span>Phone</span><input id="pf-phone" class="input" value="${esc(id.phone_number || "")}" /></label>
       <label class="field"><span>Location Display</span><input id="pf-loc" class="input" value="${esc(id.location_display || "")}" /></label>
+      <label class="field"><span>LinkedIn URL</span><input id="pf-linkedin" class="input" value="${esc(id.linkedin_url || "")}" /></label>
       <label class="field"><span>GitHub URL</span><input id="pf-github" class="input" value="${esc(id.github_url || "")}" /></label>
+      <label class="field"><span>Portfolio / Website</span><input id="pf-website" class="input" value="${esc(id.website_url || "")}" /></label>
+      <label class="field"><span>Date of Birth (Optional, DD-MM-YYYY)</span><input id="pf-dob" class="input" placeholder="e.g. 15-05-1998" value="${esc(id.date_of_birth || "")}" /></label>
+      <label class="field"><span>Gender (Optional)</span><input id="pf-gender" class="input" placeholder="Male / Female / Prefer not to say" value="${esc(id.gender || "")}" /></label>
     `;
 
     $("#profile-logistics-form").innerHTML = `
@@ -1476,7 +1480,11 @@
       email: $("#pf-email").value.trim(),
       phone_number: $("#pf-phone").value.trim(),
       location_display: $("#pf-loc").value.trim(),
+      linkedin_url: $("#pf-linkedin").value.trim(),
       github_url: $("#pf-github").value.trim(),
+      website_url: $("#pf-website").value.trim(),
+      ...($("#pf-dob").value.trim() ? { date_of_birth: $("#pf-dob").value.trim() } : {}),
+      ...($("#pf-gender").value.trim() ? { gender: $("#pf-gender").value.trim() } : {}),
     };
     p.logistics = {
       ...(p.logistics || {}),
@@ -1523,6 +1531,55 @@
       loadOverview();
     } catch (err) {
       toast(`Failed to save profile.yaml: ${err.message}`, "err");
+    }
+  }
+
+  async function uploadCvAndAutofill(file) {
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      toast("Please select a PDF file (.pdf)", "err");
+      return;
+    }
+    const btn = $("#btn-upload-cv");
+    const statusEl = $("#cv-upload-status");
+    btn.disabled = true;
+    btn.textContent = "Parsing CV...";
+    if (statusEl) statusEl.textContent = `Uploading and parsing ${file.name}...`;
+
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("auto_fill", "true");
+      formData.append("save_profile", "false");
+
+      const res = await fetch("/api/config/upload-cv", { method: "POST", body: formData });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+
+      state.profileConfig = data.profile;
+      renderProfileForm();
+
+      const pdfUrl = `/api/files/artifact?path=${encodeURIComponent(data.pdf_path)}&t=${Date.now()}`;
+      $("#base-cv-iframe").src = pdfUrl;
+      $("#btn-download-base-cv").href = `${pdfUrl}&download=1`;
+
+      const meta = data.parse_meta || {};
+      if (meta.warning) {
+        if (statusEl) statusEl.textContent = meta.warning;
+        toast(meta.warning, "err");
+      } else {
+        const msg = `CV saved and parsed (${meta.experience_count || 0} roles, ${meta.skills_count || 0} skills via ${meta.parser_mode}). Review Logistics & Visa Rules, then click "Save profile.yaml".`;
+        if (statusEl) statusEl.textContent = msg;
+        toast("CV uploaded and profile fields auto-filled! Click Save profile.yaml to confirm.", "ok");
+      }
+    } catch (err) {
+      if (statusEl) statusEl.textContent = `Upload failed: ${err.message}`;
+      toast(`CV upload error: ${err.message}`, "err");
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Upload CV PDF & Auto-Fill";
+      const inp = $("#cv-upload-input");
+      if (inp) inp.value = "";
     }
   }
 
@@ -1831,6 +1888,32 @@
     $("#btn-geo-lookup").addEventListener("click", () => runGeoLookup());
 
     // Profile & CV
+    const cvInput = $("#cv-upload-input");
+    const cvDrop = $("#cv-dropzone");
+    $("#btn-upload-cv")?.addEventListener("click", () => cvInput?.click());
+    $("#btn-dropzone-browse")?.addEventListener("click", () => cvInput?.click());
+    cvInput?.addEventListener("change", (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) uploadCvAndAutofill(f);
+    });
+    if (cvDrop) {
+      ["dragenter", "dragover"].forEach((ev) =>
+        cvDrop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          cvDrop.classList.add("drag-over");
+        })
+      );
+      ["dragleave", "drop"].forEach((ev) =>
+        cvDrop.addEventListener(ev, (e) => {
+          e.preventDefault();
+          cvDrop.classList.remove("drag-over");
+        })
+      );
+      cvDrop.addEventListener("drop", (e) => {
+        const f = e.dataTransfer?.files && e.dataTransfer.files[0];
+        if (f) uploadCvAndAutofill(f);
+      });
+    }
     $("#btn-reload-profile").addEventListener("click", () => loadProfileAndCv());
     $("#btn-save-profile").addEventListener("click", () => saveProfileConfig());
     $("#btn-save-base-cv").addEventListener("click", () => saveBaseCv());

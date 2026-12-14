@@ -18,12 +18,13 @@ from typing import Any, Literal
 
 import httpx
 import yaml
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from .config import AppConfig, ROOT_DIR, find_unconfirmed_profile_fields, load_config
+from .cv_parser import extract_pdf_text, parse_cv_to_profile
 from .cv_tailor import CVTailor
 from .db import JobDatabase
 from .llm import OpenRouterClient
@@ -519,6 +520,59 @@ def create_app(root_dir: Path | None = None) -> FastAPI:
             "saved": True,
             "profile": new_cfg.profile,
             "unconfirmed": find_unconfirmed_profile_fields(new_cfg.profile),
+        }
+
+
+    @app.post("/api/config/upload-cv")
+    async def api_upload_cv(
+        file: UploadFile = File(...),
+        auto_fill: bool = Form(True),
+        save_profile: bool = Form(False),
+    ) -> dict[str, Any]:
+        filename = (file.filename or "").strip()
+        if not filename.lower().endswith(".pdf"):
+            raise HTTPException(status_code=400, detail="Please upload a PDF file (.pdf)")
+        raw = await file.read()
+        if not raw or len(raw) < 100:
+            raise HTTPException(status_code=400, detail="Uploaded PDF appears empty")
+        if len(raw) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=400, detail="PDF file exceeds 10 MB limit")
+        if not raw.lstrip().startswith(b"%PDF"):
+            raise HTTPException(status_code=400, detail="Invalid PDF file header")
+
+        cfg = get_cfg()
+        cfg.base_cv_pdf.parent.mkdir(parents=True, exist_ok=True)
+        cfg.base_cv_pdf.write_bytes(raw)
+
+        parsed_profile = cfg.profile
+        parse_meta: dict[str, Any] = {"parser_mode": "upload_only", "extracted_chars": 0}
+        if auto_fill:
+            cv_text = extract_pdf_text(cfg.base_cv_pdf)
+            if not cv_text or len(cv_text.strip()) < 20:
+                parse_meta = {
+                    "parser_mode": "no_text_extracted",
+                    "extracted_chars": 0,
+                    "warning": "PDF saved as base_cv.pdf, but no selectable text could be extracted (scanned image PDF).",
+                }
+            else:
+                llm = (
+                    OpenRouterClient(cfg.openrouter_api_key, cfg.openrouter_model, cfg.openrouter_fast_model, timeout=35.0)
+                    if cfg.openrouter_api_key
+                    else None
+                )
+                parsed_profile, parse_meta = parse_cv_to_profile(cv_text, cfg.profile, llm=llm)
+                if save_profile:
+                    target = app_root / "config" / "profile.yaml"
+                    target.write_text(yaml.safe_dump(parsed_profile, sort_keys=False, allow_unicode=True), encoding="utf-8")
+
+        return {
+            "uploaded": True,
+            "filename": filename,
+            "pdf_path": str(cfg.base_cv_pdf),
+            "saved_profile": bool(save_profile and auto_fill),
+            "profile": parsed_profile,
+            "parse_meta": parse_meta,
+            "unconfirmed": find_unconfirmed_profile_fields(parsed_profile),
         }
 
     @app.get("/api/config/base-cv")

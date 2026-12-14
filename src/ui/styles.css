@@ -1462,3 +1462,25 @@ html[data-theme="dark"] .quota-bar-track {
 .queue-item .tag-pill { flex-shrink: 0; }
 .skills-wrap .tag-pill { max-width: none; }
 .tl-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* CV PDF Upload Dropzone */
+.cv-dropzone {
+  border: 1.5px dashed var(--border, #cbd5e1);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+  margin-bottom: 16px;
+}
+.cv-dropzone.drag-over {
+  border-color: var(--accent, #2563eb);
+  background: rgba(37, 99, 235, 0.05);
+}
+.cv-dropzone-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.cv-dropzone-inner p {
+  margin: 4px 0 0;
+  font-size: 0.86rem;
+}
