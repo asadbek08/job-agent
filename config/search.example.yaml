@@ -1,0 +1,92 @@
+# LinkedIn job search, scoring, CV strategy & daily quota rules
+daily_limits:
+  max_easy_apply_per_day: 8          # Hard cap: only top best-fit Easy Apply roles/day
+  max_external_packets_per_day: 10   # Save tailored PDFs + packets for external ATS roles
+  max_jobs_to_inspect_per_run: 50    # Total listings evaluated across queries
+
+scoring:
+  min_fit_score_easy_apply: 76       # 0-100 minimum score required to auto-apply
+  min_fit_score_external: 78         # 0-100 minimum score required to queue/apply externally
+
+cv_strategy:
+  mode: "default_for_related"        # "default_for_related" (fast) | "always_tailor" | "default_only"
+  default_cv_filename: "base_cv.pdf" # Filename uploaded when reusing config/base_cv.pdf
+  default_cv_min_fit_score: 82
+  related_title_keywords:
+    - "ai engineer"
+    - "artificial intelligence"
+    - "machine learning"
+    - "ml engineer"
+    - "llm"
+    - "genai"
+    - "generative ai"
+    - "applied ai"
+    - "agentic ai"
+    - "ai developer"
+    - "ai automation"
+    - "ai specialist"
+    - "ai technical"
+    - "nlp"
+
+pacing:
+  min_delay_seconds: 4.0
+  max_delay_seconds: 9.0
+  step_delay_min_seconds: 1.0
+  step_delay_max_seconds: 2.2
+
+browser:
+  # Uses Chrome/Playwright persistent session in ./user_data (never stores your password)
+  headless: false
+  use_system_chrome: true
+  slow_mo_ms: 70
+
+queries:
+  - keywords: "AI Engineer"
+    location: "Italy"
+    geo_id: "103350119"
+    time_posted: "r604800"           # Past week (r86400 = past 24h)
+    easy_apply_only: true
+    max_pages: 1
+    max_inspect: 10
+  - keywords: "AI Engineer"
+    location: "Italy"
+    geo_id: "103350119"
+    time_posted: "r604800"
+    easy_apply_only: false
+    max_pages: 1
+    max_inspect: 10
+  - keywords: "AI Engineer"
+    location: "Germany"
+    geo_id: "101282230"
+    time_posted: "r604800"
+    easy_apply_only: false
+    max_pages: 1
+    max_inspect: 10
+
+filters:
+  exclude_title_keywords:
+    - "Senior Staff"
+    - "Principal"
+    - "Director"
+    - "VP "
+    - "Head of"
+    - "PhD Required"
+    - "Intern"
+    - "Stage"
+    - "Tirocinio"
+    - "Sales"
+    - "Recruiter"
+    - "Categorie Protette"
+    - "68/99"
+    - "L.68"
+  exclude_companies:
+    - "Current Employer Inc"                      # Add your current/past employers here
+  accepted_languages:
+    - "English"
+    - "Italian"
+
+tracking:
+  spreadsheet_title: "AI Job Application Tracker"
+  ignored_after_days: 14             # Auto-mark applied jobs with no reply as "ignored" after 14d
+  gmail_lookback_days: 60            # Scan recruiter emails from the last 60 days
+  auto_sync_after_run: true          # Automatically update Excel + Google Sheet after every run

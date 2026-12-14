@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobAgent — Pro Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand">
+          <div class="brand-avatar" title="LinkedIn AI Job Agent">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="7" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="17" cy="12" r="2.2"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-name">jobagent.ai</div>
+            <div class="brand-sub">Pro workspace</div>
+          </div>
+        </div>
+        <button class="icon-btn sidebar-toggle" id="sidebar-collapse-btn" title="Toggle sidebar" aria-label="Toggle sidebar">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="3"/><line x1="9" y1="4" x2="9" y2="20"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group">
+          <div class="nav-group-label">WORKSPACE</div>
+          <button class="nav-item" data-tab="overview">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span class="nav-label">Overview</span>
+          </button>
+          <button class="nav-item active" data-tab="applications">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+            <span class="nav-label">Applications</span>
+            <span class="nav-count" id="nav-badge-apps">0</span>
+          </button>
+          <button class="nav-item" data-tab="reports">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+            <span class="nav-label">Reports</span>
+          </button>
+          <button class="nav-item" data-tab="emails">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span class="nav-label">Emails</span>
+            <span class="nav-count" id="nav-badge-emails">0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">CONFIGURATION</div>
+          <button class="nav-item" data-tab="search">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <span class="nav-label">Search &amp; Regions</span>
+          </button>
+          <button class="nav-item" data-tab="profile">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span class="nav-label">Profile &amp; CV</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">AUTOMATION</div>
+          <button class="nav-item" data-tab="automation">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>
+            <span class="nav-label">Cron &amp; Logs</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-bottom">
+        <button class="nav-item compact-nav" id="theme-toggle-btn">
+          <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <span class="nav-label" id="theme-label">Dark Mode</span>
+        </button>
+
+        <div class="quota-widget" id="sidebar-quota-widget">
+          <div class="quota-widget-top">
+            <span class="quota-widget-title">Daily Quota</span>
+            <span class="quota-widget-pct" id="sidebar-quota-pct">0%</span>
+          </div>
+          <div class="quota-bar-track">
+            <div class="quota-bar-fill" id="sidebar-quota-fill" style="width: 0%"></div>
+          </div>
+          <div class="quota-widget-sub" id="sidebar-quota-sub">0/8 Easy · 0/10 External</div>
+          <div class="quota-status-row">
+            <span class="status-dot" id="sidebar-status-dot"></span>
+            <span id="sidebar-status-text">Checking...</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-stage">
+      <!-- Top Breadcrumb + Global Actions -->
+      <header class="stage-header">
+        <div class="stage-header-left">
+          <div class="breadcrumb-pill">
+            <span class="crumb-root" id="crumb-root">Workspace</span>
+            <span class="crumb-sep">/</span>
+            <span class="crumb-current" id="crumb-current">Applications</span>
+          </div>
+          <h1 class="stage-title" id="page-title">Applications</h1>
+          <p class="stage-subtitle" id="page-subtitle">Loading pipeline...</p>
+        </div>
+
+        <div class="stage-actions">
+          <button class="pill-action" id="btn-preflight" title="Run preflight health check">Preflight</button>
+          <button class="pill-action" id="btn-sync" title="Sync Gmail & Google Sheets">Sync Gmail</button>
+          <button class="pill-action" id="btn-dry-run" title="Run 3-job dry run without submitting">Dry Run</button>
+          <button class="pill-action primary" id="btn-auto-run">
+            <span class="play-tri">▶</span> Auto-Apply
+          </button>
+          <button class="pill-action danger hidden" id="btn-stop-run">■ Stop</button>
+        </div>
+      </header>
+
+      <!-- TAB 1 (DEFAULT): APPLICATIONS — BOARD | LIST | TIMELINE -->
+      <section class="tab-panel active" id="tab-applications">
+        <div class="workspace-toolbar">
+          <div class="toolbar-left">
+            <!-- Smooth Animated 3-View Segmented Control -->
+            <div class="segmented-control" id="view-switcher" role="tablist" aria-label="Application Views">
+              <div class="segmented-indicator" id="segmented-indicator"></div>
+              <button class="seg-btn active" data-view="board" role="tab" aria-selected="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></svg>
+                <span>Board</span>
+              </button>
+              <button class="seg-btn" data-view="list" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1" fill="currentColor"/><circle cx="4" cy="12" r="1" fill="currentColor"/><circle cx="4" cy="18" r="1" fill="currentColor"/></svg>
+                <span>List</span>
+              </button>
+              <button class="seg-btn" data-view="timeline" role="tab" aria-selected="false">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <span>Timeline</span>
+              </button>
+            </div>
+
+            <div class="search-pill">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="app-search" placeholder="Search roles, companies..." />
+            </div>
+
+            <div class="filter-anchor">
+              <button class="pill-action" id="btn-filter-popover" aria-expanded="false">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5a1 1 0 0 1 1-1h16a1 1 0 0 1 .78 1.62L14 13.8V19a1 1 0 0 1-1.45.89l-2-1A1 1 0 0 1 10 18v-4.2L3.22 5.62A1 1 0 0 1 3 5z"/></svg>
+                <span>Filter</span>
+                <span class="filter-dot hidden" id="filter-active-dot"></span>
+              </button>
+
+              <div class="filter-popover hidden" id="filter-popover">
+                <div class="popover-title">Filter Applications</div>
+                <label class="pop-check">
+                  <input type="checkbox" id="filter-easy-only" />
+                  <span>Easy Apply only</span>
+                </label>
+                <label class="pop-check">
+                  <input type="checkbox" id="filter-include-skipped" />
+                  <span>Show skipped / low-fit</span>
+                </label>
+                <label class="pop-field">
+                  <span>Minimum Fit Score: <strong id="filter-score-val">0</strong></span>
+                  <input type="range" id="filter-min-score" min="0" max="90" step="2" value="0" />
+                </label>
+                <label class="pop-field">
+                  <span>Region</span>
+                  <select id="filter-region" class="input input-sm">
+                    <option value="all">All regions</option>
+                    <option value="turin">Turin</option>
+                    <option value="italy">Italy</option>
+                    <option value="germany">Germany</option>
+                    <option value="switzerland">Switzerland</option>
+                    <option value="france">France</option>
+                    <option value="kazakhstan">Kazakhstan</option>
+                    <option value="uzbekistan">Uzbekistan</option>
+                  </select>
+                </label>
+                <div class="popover-footer">
+                  <button class="btn-text" id="btn-filter-reset">Reset</button>
+                  <button class="pill-action primary sm" id="btn-filter-close">Done</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="toolbar-right">
+            <button class="pill-action sm" id="btn-refresh-apps">Refresh</button>
+          </div>
+        </div>
+
+        <!-- Dynamic 3-View Stage Container -->
+        <div class="view-stage" id="apps-view-stage"></div>
+      </section>
+
+      <!-- TAB 2: OVERVIEW -->
+      <section class="tab-panel" id="tab-overview">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Today's Quotas &amp; Daily Lock</h3>
+                <p class="muted">Guaranteed once-per-day run when laptop is awake</p>
+              </div>
+              <button class="pill-action sm" id="btn-clear-stamp">Reset Stamp</button>
+            </div>
+            <div id="quotas-panel"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>System Health &amp; Sync</h3>
+                <p class="muted">OpenRouter, LaTeX, Google Sheets &amp; Gmail API</p>
+              </div>
+              <div class="row-gap" id="tracker-links"></div>
+            </div>
+            <div id="health-panel"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Priority Queue</h3>
+                <p class="muted">External ATS packets &amp; roles needing human review</p>
+              </div>
+              <button class="btn-text" data-goto="applications">Open Board →</button>
+            </div>
+            <div id="overview-queue"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Live Agent Log</h3>
+                <p class="muted">Auto-refreshes every 4 seconds</p>
+              </div>
+              <button class="btn-text" data-goto="automation">Full Logs →</button>
+            </div>
+            <pre class="code-log compact" id="dashboard-log-tail">Loading...</pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: REPORTS -->
+      <section class="tab-panel" id="tab-reports">
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h3>Daily &amp; Pipeline Markdown Reports</h3>
+              <p class="muted">Stored in <code>outputs/reports/</code></p>
+            </div>
+            <select id="report-select" class="input input-sm"></select>
+          </div>
+          <pre class="code-log tall" id="report-content">Select a report...</pre>
+        </div>
+      </section>
+
+      <!-- TAB 4: EMAILS -->
+      <section class="tab-panel" id="tab-emails">
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h3>Recruiter Email Events</h3>
+              <p class="muted">Automatically classified via Gmail sync</p>
+            </div>
+            <button class="pill-action sm" id="btn-refresh-emails">Refresh</button>
+          </div>
+          <div class="table-wrap">
+            <table class="clean-table">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Classification</th>
+                  <th>Company &amp; Role</th>
+                  <th>Subject &amp; AI Summary</th>
+                </tr>
+              </thead>
+              <tbody id="emails-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SEARCH & REGIONS -->
+      <section class="tab-panel" id="tab-search">
+        <div class="action-banner">
+          <div>
+            <h3>Search Queries &amp; Regional Priority</h3>
+            <p class="muted">Tier 1: Turin → Tier 2: Italy → Tier 3: Germany / Switzerland / France → Tier 4: Kazakhstan / Uzbekistan</p>
+          </div>
+          <div class="row-gap">
+            <button class="pill-action" id="btn-reload-search">Reload</button>
+            <button class="pill-action primary" id="btn-save-search">Save search.yaml</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head"><h3>Daily Limits &amp; Fit Gates</h3></div>
+            <div class="form-grid" id="search-limits-form"></div>
+          </div>
+          <div class="surface-card">
+            <div class="card-head"><h3>CV Strategy, Pacing &amp; Browser</h3></div>
+            <div class="form-grid" id="search-strategy-form"></div>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h3>Priority Search Queries</h3>
+              <p class="muted">Reorder with ↑ / ↓, tune per-query inspection budgets, or add any LinkedIn GeoID</p>
+            </div>
+            <button class="pill-action sm" id="btn-add-query">+ Add Query</button>
+          </div>
+
+          <div class="geo-bar">
+            <input type="text" id="geo-lookup-input" class="input" placeholder="Lookup LinkedIn GeoID (e.g., Berlin, Milan, Tashkent, Zurich)..." />
+            <button class="pill-action" id="btn-geo-lookup">Find GeoID</button>
+          </div>
+          <div id="geo-lookup-results" class="geo-chips"></div>
+          <div id="queries-list" class="queries-stack"></div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head"><h3>Filters &amp; Tracking</h3></div>
+          <div class="form-grid" id="search-filters-form"></div>
+        </div>
+      </section>
+
+      <!-- TAB 6: PROFILE & CV -->
+      <section class="tab-panel" id="tab-profile">
+        <div class="action-banner">
+          <div>
+            <h3>Candidate Profile, Visa Rules &amp; Base CV Studio</h3>
+            <p class="muted">Verified facts powering scoring, Easy Apply screening &amp; 1-page LaTeX CV tailoring</p>
+          </div>
+          <div class="row-gap">
+            <button class="pill-action" id="btn-reload-profile">Reload</button>
+            <button class="pill-action primary" id="btn-save-profile">Save profile.yaml</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head"><h3>Identity &amp; Links</h3></div>
+            <div class="form-grid" id="profile-identity-form"></div>
+          </div>
+          <div class="surface-card">
+            <div class="card-head"><h3>Logistics &amp; Country-Aware Sponsorship</h3></div>
+            <div class="form-grid" id="profile-logistics-form"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head"><h3>Languages &amp; Experience Years</h3></div>
+            <div class="form-grid" id="profile-langs-form"></div>
+          </div>
+          <div class="surface-card">
+            <div class="card-head"><h3>Preferences &amp; Dealbreakers</h3></div>
+            <div class="form-grid" id="profile-prefs-form"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>On-Demand JD Scorer &amp; 1-Page CV Tailor</h3>
+                <p class="muted">Test any job description and compile a verified 1-page PDF</p>
+              </div>
+            </div>
+            <div class="form-grid">
+              <label class="field"><span>Company</span><input id="tailor-company" class="input" placeholder="e.g., Capgemini Engineering" /></label>
+              <label class="field"><span>Job Title</span><input id="tailor-title" class="input" placeholder="e.g., AI Engineer" /></label>
+              <label class="field"><span>Location</span><input id="tailor-location" class="input" value="Turin, Italy" /></label>
+              <label class="field full"><span>Job Description</span><textarea id="tailor-jd" class="textarea" rows="6" placeholder="Paste job description..."></textarea></label>
+            </div>
+            <div class="mt-12">
+              <button class="pill-action primary" id="btn-run-tailor">Score &amp; Compile 1-Page CV</button>
+            </div>
+            <div id="tailor-result" class="tailor-result hidden"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Base LaTeX CV &amp; Live PDF</h3>
+                <p class="muted">Edit <code>config/base_cv.tex</code> &amp; recompile with <code>pdflatex</code></p>
+              </div>
+              <div class="row-gap">
+                <a class="pill-action sm" id="btn-download-base-cv" target="_blank">Download PDF</a>
+                <button class="pill-action primary sm" id="btn-save-base-cv">Save &amp; Compile</button>
+              </div>
+            </div>
+            <textarea id="base-cv-tex" class="code-editor" rows="9"></textarea>
+            <div class="pdf-frame mt-12">
+              <iframe id="base-cv-iframe" title="Base CV PDF"></iframe>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 7: CRON & LOGS -->
+      <section class="tab-panel" id="tab-automation">
+        <div class="grid-2">
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Cron Schedule Manager</h3>
+                <p class="muted" id="cron-daemon-status">Checking cron daemon...</p>
+              </div>
+              <button class="pill-action primary sm" id="btn-save-cron">Save Crontab</button>
+            </div>
+            <div id="cron-form" class="form-grid"></div>
+          </div>
+
+          <div class="surface-card">
+            <div class="card-head">
+              <div>
+                <h3>Active Crontab</h3>
+                <p class="muted">Runs once daily when laptop is awake &amp; online</p>
+              </div>
+            </div>
+            <pre class="code-log" id="cron-raw-preview"></pre>
+          </div>
+        </div>
+
+        <div class="surface-card">
+          <div class="card-head">
+            <div>
+              <h3>Live Logs</h3>
+              <p class="muted" id="log-meta">—</p>
+            </div>
+            <div class="row-gap">
+              <select id="log-name-select" class="input input-sm">
+                <option value="daily-apply">daily-apply.log</option>
+                <option value="weekly-gmail-summary">weekly-gmail-summary.log</option>
+                <option value="ui-server">ui-server.log</option>
+              </select>
+              <label class="pop-check inline">
+                <input type="checkbox" id="log-auto-refresh" checked />
+                <span>Auto-refresh</span>
+              </label>
+              <button class="pill-action sm" id="btn-refresh-log">Refresh</button>
+            </div>
+          </div>
+          <pre class="code-log tall" id="full-log-content">Loading...</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Dark Hover Tooltip (Matches Reference List Hover Card) -->
+  <div class="hover-tooltip hidden" id="hover-tooltip" role="tooltip">
+    <div class="ht-title" id="ht-title"></div>
+    <div class="ht-meta" id="ht-meta"></div>
+    <div class="ht-cta">Click to open details</div>
+  </div>
+
+  <!-- Slide-over Application Detail Drawer -->
+  <div class="drawer-backdrop hidden" id="drawer-backdrop"></div>
+  <aside class="drawer hidden" id="app-drawer">
+    <div class="drawer-header">
+      <div>
+        <div class="row-gap" id="drawer-badges"></div>
+        <h2 id="drawer-title">Role</h2>
+        <p class="muted" id="drawer-subtitle"></p>
+      </div>
+      <button class="icon-btn" id="drawer-close" aria-label="Close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Modal for Sync / Preflight Output -->
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Output</h3>
+        <button class="icon-btn" id="modal-close" aria-label="Close">✕</button>
+      </div>
+      <pre class="code-log tall" id="modal-content"></pre>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
