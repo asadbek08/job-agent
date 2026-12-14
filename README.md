@@ -4,6 +4,8 @@ Automated LinkedIn and external ATS job application pipeline with AI fit scoring
 
 ![Job Agent Overview](docs/screenshots/overview.png)
 
+**60-Second Onboarding Walkthrough:** [Watch `docs/demo/onboarding.mp4`](docs/demo/onboarding.mp4) (clone, free OpenRouter key, 1-click CV PDF auto-fill, LinkedIn + Gmail/Sheets setup, and pipeline dashboard).
+
 ---
 
 ## Overview
